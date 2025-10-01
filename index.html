@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>贪吃蛇游戏</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    
+    <!-- 配置Tailwind自定义颜色 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        snake: {
+                            primary: '#4CAF50',
+                            secondary: '#8BC34A',
+                            food: '#FF5252',
+                            background: '#1A1A1A',
+                            grid: '#2D2D2D',
+                            text: '#F5F5F5'
+                        }
+                    },
+                    fontFamily: {
+                        game: ['"Press Start 2P"', 'cursive', 'system-ui']
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .text-shadow {
+                text-shadow: 2px 2px 0px rgba(0, 0, 0, 0.3);
+            }
+            .game-shadow {
+                box-shadow: 0 0 20px rgba(76, 175, 80, 0.3);
+            }
+            .btn-game {
+                @apply px-4 py-2 rounded-lg transition-all duration-200 focus:outline-none active:scale-95 font-bold;
+            }
+            .btn-primary {
+                @apply bg-snake-primary text-white hover:bg-snake-secondary;
+            }
+            .btn-secondary {
+                @apply bg-transparent border-2 border-snake-primary text-snake-primary hover:bg-snake-primary/10;
+            }
+        }
+    </style>
+    
+    <!-- 导入游戏字体 -->
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+</head>
+<body class="bg-gradient-to-br from-gray-900 to-snake-background min-h-screen text-snake-text flex flex-col items-center justify-center p-4 font-game">
+    <div class="max-w-4xl w-full mx-auto flex flex-col md:flex-row gap-6 items-center md:items-start">
+        <!-- 游戏信息面板 -->
+        <div class="w-full md:w-64 flex flex-col gap-4">
+            <h1 class="text-2xl md:text-3xl text-center text-shadow text-snake-primary">贪吃蛇</h1>
+            
+            <div class="bg-snake-background/50 p-4 rounded-xl game-shadow">
+                <div class="mb-3">
+                    <p class="text-sm mb-1">当前分数</p>
+                    <p id="score" class="text-2xl text-snake-secondary">0</p>
+                </div>
+                <div>
+                    <p class="text-sm mb-1">最高分</p>
+                    <p id="highScore" class="text-2xl text-snake-secondary">0</p>
+                </div>
+            </div>
+            
+            <div class="flex flex-col gap-2">
+                <button id="startBtn" class="btn-game btn-primary">
+                    <i class="fa fa-play mr-2"></i>开始游戏
+                </button>
+                <button id="pauseBtn" class="btn-game btn-secondary" disabled>
+                    <i class="fa fa-pause mr-2"></i>暂停
+                </button>
+                <button id="resetBtn" class="btn-game btn-secondary">
+                    <i class="fa fa-refresh mr-2"></i>重置
+                </button>
+            </div>
+            
+            <div class="bg-snake-background/50 p-4 rounded-xl game-shadow text-xs">
+                <h3 class="text-center mb-2 text-snake-primary">游戏控制</h3>
+                <div class="space-y-1">
+                    <p><i class="fa fa-arrow-up mr-2"></i>上方向键 - 向上移动</p>
+                    <p><i class="fa fa-arrow-down mr-2"></i>下方向键 - 向下移动</p>
+                    <p><i class="fa fa-arrow-left mr-2"></i>左方向键 - 向左移动</p>
+                    <p><i class="fa fa-arrow-right mr-2"></i>右方向键 - 向右移动</p>
+                    <p><i class="fa fa-space-shuttle mr-2"></i>空格 - 暂停/继续</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 游戏主区域 -->
+        <div class="relative">
+            <div id="gameOver" class="absolute inset-0 bg-snake-background/90 rounded-xl flex flex-col items-center justify-center z-10 hidden">
+                <h2 class="text-2xl mb-4 text-snake-food">游戏结束!</h2>
+                <p class="mb-2">你的得分: <span id="finalScore">0</span></p>
+                <button id="playAgainBtn" class="btn-game btn-primary mt-4">再玩一次</button>
+            </div>
+            
+            <div id="gameContainer" class="relative bg-snake-background border-4 border-snake-primary rounded-xl game-shadow">
+                <canvas id="gameCanvas" class="block"></canvas>
+                
+                <!-- 游戏开始提示 -->
+                <div id="startScreen" class="absolute inset-0 flex flex-col items-center justify-center bg-snake-background/90 rounded-xl">
+                    <p class="text-center mb-6 px-4">使用方向键控制蛇移动，吃到食物得分</p>
+                    <button id="startScreenBtn" class="btn-game btn-primary">开始游戏</button>
+                </div>
+                
+                <!-- 暂停提示 -->
+                <div id="pauseScreen" class="absolute inset-0 bg-snake-background/80 rounded-xl flex flex-col items-center justify-center hidden">
+                    <h2 class="text-2xl mb-6 text-snake-primary">游戏暂停</h2>
+                    <button id="resumeBtn" class="btn-game btn-primary">继续游戏</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 游戏脚本 -->
+    <script src="game.js"></script>
+    <script src="snake.js"></script>
+    <script src="food.js"></script>
+    <script src="main.js"></script>
+</body>
+</html>
+    
